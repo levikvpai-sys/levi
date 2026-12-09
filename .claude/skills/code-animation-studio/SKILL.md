@@ -7,7 +7,7 @@ description: Turns one idea into a finished animated film made entirely in code,
 
 One idea in, one finished film out: picture, voice, music, 3D and sound effects, all written as code and rendered locally.
 
-Core principle: **each tool does one job, and the film is finished only when it has been rendered, listened to and measured.** Lemo-Opuscar makes the picture, narration and score. Blender Skills supplies real 3D where a flat render is not enough. earshot makes the sound effects and is the only way to judge audio, since the agent cannot hear.
+Core principle: **each tool does one job, and the film is finished only when it has been rendered, listened to and measured.** Lemo-Opuscar makes the picture, narration and score. Blender Skills supplies real 3D where a flat render is not enough. earshot makes the sound effects. Because the agent cannot hear, the mix is judged by measurement, transcription and an audio-and-video model, against the film sound rulebook.
 
 | Layer | Tool | Repo | What it gives |
 |---|---|---|---|
@@ -58,11 +58,19 @@ For each **3D** shot, follow [references/blender.md](references/blender.md): sta
 
 ### 6. Sound design
 
-Follow [references/earshot.md](references/earshot.md). In short: get the timestamps of the cue points, make each sound with one `earshot make` call (one set or spec call for sounds that belong together), reject any render whose first output line is not `clean`, place the files with ffmpeg so each sound's peak lands on its cue, and mix under the narration.
+Plan the track against [references/film-sound-rulebook.md](references/film-sound-rulebook.md) before making any sound: which layers the film needs, what leads at each moment, where the drop before the main hit is. Then follow [references/earshot.md](references/earshot.md): get the timestamps of the cue points, make each sound with one `earshot make` call (one set or spec call for sounds that belong together), reject any render whose first output line is not `clean`, place the files with ffmpeg so each sound's peak lands on its cue, and mix under the narration.
 
-### 7. Measure, then deliver
+### 7. Listen, measure, then deliver
 
-Do not describe how the audio sounds, or claim it fits, without an earshot reading. Run `earshot measure` on the final mix and `earshot critique FILE --video V` if the listening extra is installed, and quote the numbers. Then run the checklist below and give the user the file path, the duration, the style used, and what a person should check by ear.
+The agent cannot hear, so review runs in three passes, in this order:
+
+1. **Measure.** Integrated loudness and true peak with ffmpeg (`-af ebur128=peak=true`) or `earshot measure`. Numbers come only from here.
+2. **Transcribe.** Run the final audio through a transcription tool and compare with the script. A word the transcriber misses is a word a viewer will miss.
+3. **Listen.** Send the final video to an audio-and-video model (Gemini, through whichever connected tool offers video analysis) with the brief in section 10 of the rulebook. This is the primary ear for the full mix: balance, sync, backgrounds, palette, the ending.
+
+Use earshot's listening tools (`describe`, `match`, `realness`) on single effects and stems, where they are reliable. Fix what the passes find and repeat until the rulebook's review checklist passes. Analysis through a paid connector costs credits, so run pass 3 on finished cuts, not every draft.
+
+Then give the user the file path, the duration, the style used, the measured loudness and peak, and what a person should still check by ear.
 
 ## Rules
 
@@ -79,7 +87,8 @@ Do not describe how the audio sounds, or claim it fits, without an earshot readi
 - Video plays start to finish at the agreed resolution, frame rate and length
 - Narration is intelligible over music and effects at every point
 - Every sound effect's peak sits on its cue, within one frame
-- Master peaks at or below -1 dBTP; ambience beds near -22 LUFS; music near -16 LUFS
+- Loudness and true peak meet the delivery target in the rulebook (social: about -14 LUFS, -1 dBTP)
+- The rulebook's review checklist passes, with the listening model's notes addressed
 - 3D inserts match the film's palette, frame rate and resolution
 - The user was told which parts were not judged by ear
 - Credits line included where a licence asks for one
@@ -90,3 +99,4 @@ Do not describe how the audio sounds, or claim it fits, without an earshot readi
 - [references/lemo-opuscar.md](references/lemo-opuscar.md) - style families, starting a film, making your own style
 - [references/blender.md](references/blender.md) - connecting Blender, skill map, pipelines for film inserts
 - [references/earshot.md](references/earshot.md) - making, building, placing and measuring sound
+- [references/film-sound-rulebook.md](references/film-sound-rulebook.md) - the rules of film and commercial sound, delivery targets, review checklist, brief for the listening model
