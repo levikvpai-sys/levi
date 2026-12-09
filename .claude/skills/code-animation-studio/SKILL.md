@@ -21,7 +21,7 @@ All three are free and open source. Use the repos named above: each has many for
 
 ### 0. Check the machine
 
-Run the checks in [references/setup.md](references/setup.md) before promising a film. Install only the layers the film needs. Blender needs a desktop session with the Blender app open, so in a cloud or headless session say so and plan the film without the 3D layer, or with 3D renders the user supplies.
+Run the checks in [references/setup.md](references/setup.md) before promising a film. Install only the layers the film needs. Live control of Blender needs the Blender app open on the user's computer. From a cloud session that means a connected Blender bridge (list its sessions first; none listed means Blender is not connected), or headless Cycles renders, or renders the user supplies. The routes are compared in [references/blender.md](references/blender.md).
 
 ### 1. Brief
 
@@ -54,19 +54,23 @@ Start Lemo-Opuscar with `/lemo-opuscar:lemo-opuscar` or a plain sentence such as
 
 ### 5. Add 3D
 
-For each **3D** shot, follow [references/blender.md](references/blender.md): start from `blender-director`, build the asset, light it, set the camera, render to an image sequence or video at the film's resolution and frame rate, then hand the render to the film as footage. Match the film's palette and line weight with the matching Blender style skill so the insert does not look pasted in.
+For each **3D** shot, collect the inputs first: the pre-flight list in [references/blender-assets.md](references/blender-assets.md) says what the person must supply (product photos with one real dimension, logo as SVG, brand colours as hex, camera and light references). A hero product cannot be accurate without them, so say what is missing instead of guessing.
+
+Then follow [references/blender.md](references/blender.md): inspect the scene, work in small steps and look at the result after each one, and pass three gates with the user: clay animatic, one look frame, final render. Render frames, not a video file, at the film's resolution and frame rate, and hand the sequence to the film as footage. Match the film's palette with the matching Blender style skill so the insert does not look pasted in.
 
 ### 6. Sound design
 
-Plan the track against [references/film-sound-rulebook.md](references/film-sound-rulebook.md) before making any sound: which layers the film needs, what leads at each moment, where the drop before the main hit is. Then follow [references/earshot.md](references/earshot.md): get the timestamps of the cue points, make each sound with one `earshot make` call (one set or spec call for sounds that belong together), reject any render whose first output line is not `clean`, place the files with ffmpeg so each sound's peak lands on its cue, and mix under the narration.
+Plan the track against [references/film-sound-rulebook.md](references/film-sound-rulebook.md) before making any sound: which layers the film needs, what leads at each moment, where the drop before the main hit is. Then follow [references/earshot.md](references/earshot.md): get the timestamps of the cue points, make each sound with one `earshot make` call (one set or spec call for sounds that belong together), reject any render whose first output line is not `clean`, and place the files with ffmpeg so each sound's peak lands on its cue.
+
+For the voice, follow [references/voiceover.md](references/voiceover.md): generate line by line, process clean TTS lightly, and build the master with its tested mix command (voice, ducked music, effects, two-pass loudness). Hebrew narration has its own section there; test one line before a whole script.
 
 ### 7. Listen, measure, then deliver
 
 The agent cannot hear, so review runs in three passes, in this order:
 
-1. **Measure.** Integrated loudness and true peak with ffmpeg (`-af ebur128=peak=true`) or `earshot measure`. Numbers come only from here.
-2. **Transcribe.** Run the final audio through a transcription tool and compare with the script. A word the transcriber misses is a word a viewer will miss.
-3. **Listen.** Send the final video to an audio-and-video model (Gemini, through whichever connected tool offers video analysis) with the brief in section 10 of the rulebook. This is the primary ear for the full mix: balance, sync, backgrounds, palette, the ending.
+1. **Measure.** Run the meter passes in [references/sound-qc.md](references/sound-qc.md) on the encoded file: container, loudness and true peak, defects, phase and mono, sync of cuts against onsets. Numbers come only from here, and a failed measurement fails the film.
+2. **Transcribe.** Run the final mix through a transcription tool and compare with the script. A word the transcriber misses is a word a viewer will miss.
+3. **Listen.** Send the film to an audio-and-video model (Gemini, through whichever connected tool offers audio or video analysis) using the two-call brief in section 10 of the rulebook. This is the primary ear for meaning: what is audible, masking, fit, missing effects, the ending. It hears a low-rate mono version and cannot measure, so never take a level, a frequency or frame-accurate sync from it. Run it three times and keep what two runs agree on, then confirm each finding with a meter.
 
 Use earshot's listening tools (`describe`, `match`, `realness`) on single effects and stems, where they are reliable. Fix what the passes find and repeat until the rulebook's review checklist passes. Analysis through a paid connector costs credits, so run pass 3 on finished cuts, not every draft.
 
@@ -75,9 +79,11 @@ Then give the user the file path, the duration, the style used, the measured lou
 ## Rules
 
 - **No stand-ins.** If earshot prints `earshot makes no X`, build the sound with `earshot build` or tell the user it is missing. Do not pass a different sound off as the one requested.
-- **Save before Blender work.** `execute_blender_code` runs arbitrary Python in the user's Blender. Ask them to save the `.blend` first.
+- **Save before Blender work.** Python sent to Blender runs with full authority on the user's machine. Ask them to save the `.blend` first, show the code and its purpose, and expect an approval prompt in Blender.
 - **Use MCP, do not narrate UI.** With Blender connected, perform the operation. Do not list menu clicks for the user to do by hand.
-- **One Blender client at a time.** The MCP port is shared; a second client breaks the connection.
+- **One Blender route at a time.** The MCP port is shared; a second client or a second server on the same port breaks the connection.
+- **Meters decide, the model advises.** No loudness, peak, phase or sync claim is reported from a listening model.
+- **Never generate label or logo text.** Rebuild it from the supplied vector.
 - **Sound is a sketch until a person listens.** A built sound and a newly added catalogue sound have not been judged by anyone. Say so.
 - **Credits and licences.** Lemo-Opuscar code is MIT, its docs CC BY-NC 4.0, its demo films CC BY 4.0, so credit "Lemo-Opuscar by Lemomo (LemoLab)" when a demo film is shown. earshot renders belong to whoever rendered them and need no credit. Blender Skills is MIT. Third-party assets keep their own licences.
 - **Three Lemo-Opuscar styles need an image generator** (Manga Panels, Text Flash Cuts, Comic History Cartoon). Check for one before offering them.
@@ -87,7 +93,8 @@ Then give the user the file path, the duration, the style used, the measured lou
 - Video plays start to finish at the agreed resolution, frame rate and length
 - Narration is intelligible over music and effects at every point
 - Every sound effect's peak sits on its cue, within one frame
-- Loudness and true peak meet the delivery target in the rulebook (social: about -14 LUFS, -1 dBTP)
+- Loudness and true peak meet the delivery target in the rulebook (social: -14 LUFS, -1 dBTP), measured on the encoded file
+- Mono fold-down and the 200 Hz phone test pass
 - The rulebook's review checklist passes, with the listening model's notes addressed
 - 3D inserts match the film's palette, frame rate and resolution
 - The user was told which parts were not judged by ear
@@ -97,6 +104,9 @@ Then give the user the file path, the duration, the style used, the measured lou
 
 - [references/setup.md](references/setup.md) - prerequisites, install commands and checks for all three tools
 - [references/lemo-opuscar.md](references/lemo-opuscar.md) - style families, starting a film, making your own style
-- [references/blender.md](references/blender.md) - connecting Blender, skill map, pipelines for film inserts
+- [references/blender.md](references/blender.md) - the four ways to control Blender, working method, API changes, render, camera and light settings, the skills pack
+- [references/blender-assets.md](references/blender-assets.md) - what the person must supply, formats and import fixes, AI-generated 3D, matching footage, licences
+- [references/voiceover.md](references/voiceover.md) - generating the read, Hebrew, processing TTS, the tested ffmpeg mix and master command
+- [references/sound-qc.md](references/sound-qc.md) - the eight review passes with commands and fail thresholds, and how to use the listening model
 - [references/earshot.md](references/earshot.md) - making, building, placing and measuring sound
 - [references/film-sound-rulebook.md](references/film-sound-rulebook.md) - the rules of film and commercial sound, delivery targets, review checklist, brief for the listening model

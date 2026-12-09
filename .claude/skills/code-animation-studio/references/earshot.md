@@ -112,3 +112,15 @@ Rendered output belongs to whoever rendered it and can be used commercially with
 ## Realistic soundtracks
 
 The repo's second skill, `real-sound`, covers soundtracks from real licensed recordings: sourcing with licence checks, music edit, JSON sound design, mixer, measured checks, mastering, credits and mux. Use it when the film needs a recorded, not synthesised, soundtrack.
+
+## Generated sound effects and music
+
+When a sound must come from a generator instead of earshot. Facts are from search excerpts of the vendors' pages, December 2026; check plan terms before a paid job.
+
+- **One layer per prompt.** Describe the action, the setting and the atmosphere, not a category name. Generate longer than needed and trim.
+- **ElevenLabs Sound Effects:** prompts up to 450 characters, 0.1 to 30 s, `prompt_influence` from 0 to 1 (default 0.3; raise it for a literal result), a loop option for seamless beds. The free plan is personal use only.
+- **ElevenLabs Music:** composition plans set a style and a length for each section (3 s to 2 min), which is how to land exact hit points. Film and TV use needs an Enterprise plan.
+- **Suno:** style field in the order genre, mood, instruments, production, BPM; structure tags such as `[Intro]`, `[Build Up]`, `[Outro]` in the lyrics field. Commercial rights cover only downloads made on a paid plan.
+- **Udio:** downloads were disabled after its label settlement. Do not plan on it.
+- For music, state "instrumental, no vocals", the BPM and the key.
+- Keep a licence log for each file: tool, plan, download date.

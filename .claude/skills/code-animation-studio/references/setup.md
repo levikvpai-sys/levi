@@ -59,6 +59,8 @@ Check with `earshot doctor`. The first run compiles numba and is slow once.
 
 ## 3. Blender Skills
 
+The server project was renamed in 2026: the package is now `mcp-for-blender` (the old `blender-mcp` name still runs), the Blender addon is "Interface: MCP for Blender", and its panel button is "Start MCP Server". Where the steps below show the older names, use the new ones. Its installer script also exists (`https://www.mcp-for-blender.com/install.sh`); read a script before running it. Other ways to reach Blender, including from a cloud session, are in [blender.md](blender.md).
+
 This layer needs the Blender app running on the same machine as the agent.
 
 ```bash
@@ -71,7 +73,8 @@ Copying the skills does not copy the MCP config. Add the server separately.
 macOS and Linux (the repo ships a Windows-only config, so use this form):
 
 ```bash
-claude mcp add blender -e BLENDER_HOST=localhost -e BLENDER_PORT=9876 -e DISABLE_TELEMETRY=true -- uvx --python 3.11 blender-mcp
+claude mcp add blender -e BLENDER_HOST=localhost -e BLENDER_PORT=9876 -e DISABLE_TELEMETRY=true -- uvx mcp-for-blender
+uvx mcp-for-blender install-addon
 ```
 
 Windows:
@@ -82,18 +85,17 @@ claude mcp add blender cmd /c uvx --python 3.11 blender-mcp
 
 Then in Blender:
 
-1. Download `addon.py` from `https://github.com/ahujasid/blender-mcp/raw/main/addon.py`
-2. Edit > Preferences > Add-ons > Install..., choose the file, enable "Interface: Blender MCP"
-3. In the 3D View press N, open the BlenderMCP tab, click "Connect to Claude"
-4. Restart the agent and ask: "Get the current Blender scene info."
+1. Edit > Preferences > Add-ons, enable "Interface: MCP for Blender" (installed by the `install-addon` command above)
+2. In the 3D View press N, open the addon's tab, click "Start MCP Server"
+3. Restart the agent and ask: "Get the current Blender scene info."
 
 Troubleshooting:
 
-- Connection refused: the addon is not started, or Connect was not clicked
+- Connection refused: the addon is not enabled, or Start MCP Server was not clicked
 - First call times out: retry once, this is normal
 - Port conflict: only one MCP client may be connected (Claude Code or Claude Desktop, not both)
 - `spawn uvx ENOENT` on Windows: use the full path to `uvx.exe`
 - Python version errors: keep `--python 3.11`
-- Stale server: `uv cache clean blender-mcp && uvx --refresh blender-mcp`
+- Stale server: `uvx mcp-for-blender@latest update`
 
 The repo's README says its Claude Code marketplace listing is still under review, so install from GitHub as above.
