@@ -1,0 +1,23 @@
+User-agent: *
+Allow: /
+Disallow: /try-
+Disallow: /options-
+Disallow: /films/
+
+# AI assistants and AI search: welcome to read and cite this site
+User-agent: GPTBot
+User-agent: OAI-SearchBot
+User-agent: ChatGPT-User
+User-agent: ClaudeBot
+User-agent: Claude-User
+User-agent: Claude-SearchBot
+User-agent: PerplexityBot
+User-agent: Perplexity-User
+User-agent: Google-Extended
+User-agent: Applebot-Extended
+Allow: /
+Disallow: /try-
+Disallow: /options-
+Disallow: /films/
+
+Sitemap: https://levik.ai/sitemap.xml
